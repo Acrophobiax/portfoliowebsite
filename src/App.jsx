@@ -61,13 +61,23 @@ function App() {
         body: JSON.stringify({ messages: nextMessages })
       });
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data = null;
 
-      if (!response.ok) {
-        throw new Error(data?.error || "Chat request failed.");
+      try {
+        data = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        data = null;
       }
 
-      setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
+      if (!response.ok) {
+        throw new Error(data?.error || responseText || "Chat request failed.");
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: data?.reply || "I am here to help with Yuri's portfolio." }
+      ]);
     } catch (error) {
       setMessages((prev) => [
         ...prev,
