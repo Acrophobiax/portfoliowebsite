@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { BsStars } from "react-icons/bs";
 
 const navItems = [
   { key: "home", label: "Home" },
@@ -10,7 +11,7 @@ const navItems = [
   { key: "contact", label: "Contact" }
 ];
 
-const profileImageSrc = "/profile-placeholder.svg";
+const profileImageSrc = "/headshot.JPEG";
 const resumeFilePath = "/resume.pdf";
 
 const socialLinks = [
@@ -26,12 +27,23 @@ const sectionTitles = {
   contact: "Contact"
 };
 
+const sectionDescriptions = {
+  home: "Quick overview of strengths, current focus, and role readiness.",
+  about: "Professional profile, focus areas, and approach to security work.",
+  education: "Degree path, coursework, and active certifications.",
+  skills: "Tools, technical capabilities, and team-ready strengths.",
+  resume: "Latest resume and direct link to full professional profile.",
+  contact: "Preferred channels for interview and recruiting outreach."
+};
+
 function App() {
   const [activePage, setActivePage] = useState("home");
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [showAssistantHint, setShowAssistantHint] = useState(true);
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      content: "Hi, I am Yuri's AI assistant. Recruiters and interviewers can ask about skills, projects, and experience."
+      content: "Hi, I am Yuri's AI assistant. Recruiters and interviewers can ask about skills, coursework, certifications, and hands-on sandbox practice."
     }
   ]);
   const [input, setInput] = useState("");
@@ -91,18 +103,74 @@ function App() {
     }
   }
 
+  function renderAssistantChat() {
+    return (
+      <div className="chatbot">
+        <div className="messages" aria-live="polite">
+          {messages.map((message, index) => (
+            <div key={index} className={`message ${message.role}`}>
+              <span className="messageRole">{message.role === "assistant" ? "AI" : "You"}</span>
+              <p>{message.content}</p>
+            </div>
+          ))}
+          {isLoading && <p className="typing">AI is thinking...</p>}
+          <div ref={messagesEndRef} />
+        </div>
+
+        <form className="chatForm" onSubmit={sendMessage}>
+          <input
+            type="text"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder="Ask about Yuri's work..."
+            aria-label="Type a message"
+          />
+          <button type="submit" disabled={isLoading}>Send</button>
+        </form>
+      </div>
+    );
+  }
+
+  function toggleAssistant() {
+    setIsAssistantOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setShowAssistantHint(false);
+      }
+      return next;
+    });
+  }
+
   function renderActiveSection() {
+    if (activePage === "home") {
+      return (
+        <div className="sectionBody homeHighlights">
+          <article className="entryCard">
+            <h3>Security Focus</h3>
+            <p>Network defense, monitoring, and practical hardening strategies for enterprise environments.</p>
+          </article>
+          <article className="entryCard">
+            <h3>Current Goal</h3>
+            <p>Seeking cybersecurity analyst opportunities where I can contribute immediately and keep growing fast.</p>
+          </article>
+          <article className="entryCard">
+            <h3>Interview Ready</h3>
+            <p>Use the AI assistant for quick recruiter Q&A on skills, coursework, certification progress, and hands-on practice.</p>
+          </article>
+        </div>
+      );
+    }
+
     if (activePage === "about") {
       return (
         <div className="sectionBody">
           <p>
-            I am an early-career cybersecurity analyst candidate focused on protecting enterprise
-            systems through practical defense strategies. My interests include network monitoring,
-            incident response, and secure infrastructure design.
+            I am an early-career cybersecurity candidate focused on becoming a blue team professional,
+            such as a SOC analyst, with strong interest in growing into purple team responsibilities.
           </p>
           <p>
-            I value clear documentation, reliable processes, and collaboration across technical and
-            non-technical teams.
+            I am building practical defensive skills through labs and sandbox environments while
+            strengthening core fundamentals in systems, networking, and secure operations.
           </p>
         </div>
       );
@@ -114,12 +182,17 @@ function App() {
           <article className="entryCard">
             <h3>B.S. in Computer Science with Cybersecurity Focus</h3>
             <p className="entryMeta">Kean University • 2021 - 2027</p>
-            <p>Relevant coursework: Network Security, Digital Forensics, Ethical Hacking, Risk Management.</p>
+            <p>
+              Relevant coursework completed: Microcomputer Applications, Foundations of Computer
+              Science, IT Foundations, Computer Programming, Computer Systems, Digital Circuits and
+              Systems, Data Structures, Computer Organization and Architecture, Computer Operating
+              Systems, Programming WWW, Trustworthy and Responsible AI.
+            </p>
           </article>
           <article className="entryCard">
             <h3>Certifications</h3>
-            <p className="entryMeta">CompTIA A+, CompTIA Security+.</p>
-            <p>Certifications in progress: CCNA</p>
+            <p className="entryMeta">Completed: None yet</p>
+            <p>Currently working toward CompTIA A+ and CompTIA Security+.</p>
           </article>
         </div>
       );
@@ -127,23 +200,64 @@ function App() {
 
     if (activePage === "skills") {
       return (
-        <div className="sectionBody skillsGrid">
-          <article className="entryCard">
-            <h3>Security Tools</h3>
-            <p>Wireshark, Nmap, Burp Suite, Splunk, SIEM workflows</p>
-          </article>
-          <article className="entryCard">
-            <h3>Technical Skills</h3>
-            <p>Linux, Windows hardening, network analysis, vulnerability assessment</p>
-          </article>
-          <article className="entryCard">
-            <h3>Programming</h3>
-            <p>Java, HTML, CSS, JavaScript</p>
-          </article>
-          <article className="entryCard">
-            <h3>Professional Skills</h3>
-            <p>Incident reporting, documentation, communication, teamwork</p>
-          </article>
+        <div className="sectionBody skillsPanel">
+          <p className="skillsIntro">
+            Current skill profile reflects foundational knowledge, academic training, and hands-on practice in progress.
+          </p>
+
+          <div className="skillsCards">
+            <article className="entryCard skillCard">
+              <h3>Security Foundations</h3>
+              <p className="skillMeta">Current level: learning and building</p>
+              <ul className="skillList">
+                <li>Blue Team Concepts</li>
+                <li>SOC Workflow Basics</li>
+                <li>Incident Response Fundamentals</li>
+                <li>Security Documentation</li>
+              </ul>
+            </article>
+
+            <article className="entryCard skillCard">
+              <h3>Core IT Knowledge</h3>
+              <p className="skillMeta">Built through coursework and labs</p>
+              <ul className="skillList">
+                <li>Computer Systems</li>
+                <li>Operating Systems</li>
+                <li>Computer Architecture</li>
+                <li>Networking Fundamentals</li>
+              </ul>
+            </article>
+
+            <article className="entryCard skillCard">
+              <h3>Programming</h3>
+              <p className="skillMeta">Academic and portfolio development</p>
+              <ul className="skillList">
+                <li>Java</li>
+                <li>JavaScript</li>
+                <li>HTML</li>
+                <li>CSS</li>
+              </ul>
+            </article>
+
+            <article className="entryCard skillCard">
+              <h3>Professional Skills</h3>
+              <p className="skillMeta">Collaboration and communication</p>
+              <ul className="skillList">
+                <li>Incident Reporting</li>
+                <li>Technical Documentation</li>
+                <li>Communication</li>
+                <li>Team Collaboration</li>
+              </ul>
+            </article>
+
+            <article className="entryCard skillCard practiceCard">
+              <h3>Hands-On Practice</h3>
+              <p>
+                Actively building practical skills through sandbox platforms such as TryHackMe,
+                with emphasis on defensive thinking and investigation workflow practice.
+              </p>
+            </article>
+          </div>
         </div>
       );
     }
@@ -184,34 +298,7 @@ function App() {
       );
     }
 
-    return (
-      <div className="sectionBody">
-        <p>Select a tab above to review my profile sections, or use the assistant below.</p>
-        <div className="chatbot">
-          <div className="messages" aria-live="polite">
-            {messages.map((message, index) => (
-              <div key={index} className={`message ${message.role}`}>
-                <span>{message.role === "assistant" ? "AI" : "You"}</span>
-                <p>{message.content}</p>
-              </div>
-            ))}
-            {isLoading && <p className="typing">AI is thinking...</p>}
-            <div ref={messagesEndRef} />
-          </div>
-
-          <form className="chatForm" onSubmit={sendMessage}>
-            <input
-              type="text"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask about Yuri's work..."
-              aria-label="Type a message"
-            />
-            <button type="submit" disabled={isLoading}>Send</button>
-          </form>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -229,6 +316,7 @@ function App() {
                 type="button"
                 className={activePage === item.key ? "active" : ""}
                 onClick={() => setActivePage(item.key)}
+                aria-current={activePage === item.key ? "page" : undefined}
               >
                 {item.label}
               </button>
@@ -242,14 +330,15 @@ function App() {
 
         <section className="heroPanel">
           <div className="introText">
-            <p className="role">Cybersecurity Analyst Candidate</p>
+            <p className="role">Cybersecurity Undergraduate</p>
             <h1>
               Hello I&apos;m <span>Yuri Martins</span>
             </h1>
             <p className="summary">
-              I am a cybersecurity-focused candidate with hands-on experience in network defense,
-              threat analysis, and secure system design. This portfolio is built for recruiters and
-              interviewers to quickly review my skills, projects, and technical background.
+              I am focused on building a blue team career path, including SOC analyst roles, with
+              long-term growth toward purple team responsibilities. This portfolio is built for
+              recruiters and interviewers to quickly review my coursework, skills, and current
+              certification progress.
             </p>
 
             <div className="actions">
@@ -269,7 +358,7 @@ function App() {
           <div className="avatarZone">
             <div className="avatarRing" aria-hidden="true" />
             <div className="avatarOuter">
-              <img className="avatarPhoto" src={profileImageSrc} alt="Yuri profile placeholder" />
+              <img className="avatarPhoto" src={profileImageSrc} alt="Yuri Martins headshot" />
             </div>
           </div>
         </section>
@@ -277,8 +366,41 @@ function App() {
 
       <section className="contentSection">
         <h2>{sectionTitles[activePage]}</h2>
+        <p className="sectionLead">{sectionDescriptions[activePage]}</p>
         {renderActiveSection()}
       </section>
+
+      <footer className="siteFooter">
+        <p>© Yuri Martins 2026</p>
+      </footer>
+
+      <div className="assistantDock">
+        {showAssistantHint && !isAssistantOpen && (
+          <p className="assistantHint">Chat with AI to ask anything about Yuri!</p>
+        )}
+        <button
+          type="button"
+          className={`assistantFab ${isAssistantOpen ? "open" : ""}`}
+          onClick={toggleAssistant}
+          aria-label={isAssistantOpen ? "Close AI assistant" : "Open AI assistant"}
+          aria-expanded={isAssistantOpen}
+          aria-controls="assistant-panel"
+        >
+          <BsStars aria-hidden="true" />
+        </button>
+      </div>
+
+      {isAssistantOpen && (
+        <aside className="assistantPanel" id="assistant-panel" aria-label="AI assistant chat panel">
+          <div className="assistantPanelHeader">
+            <h3>AI Assistant</h3>
+            <button type="button" className="assistantClose" onClick={() => setIsAssistantOpen(false)}>
+              Close
+            </button>
+          </div>
+          {renderAssistantChat()}
+        </aside>
+      )}
     </div>
   );
 }
